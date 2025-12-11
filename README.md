@@ -5,6 +5,9 @@
 **Team:** CloudNatics  
 **Problem Statement:** PS-9 - Developing an AI/ML-based algorithm for identifying tropical cloud clusters using half-hourly satellite data from INSAT
 
+[![Live Demo](https://img.shields.io/badge/🌐_Live_Demo-Visit_Website-blue?style=for-the-badge)](https://isro-bah-2025-cloudnatics.vercel.app/)
+[![Deployed on Vercel](https://img.shields.io/badge/Deployed%20on-Vercel-black?style=for-the-badge&logo=vercel)](https://isro-bah-2025-cloudnatics.vercel.app/)
+
 ---
 
 ## 📁 Project Structure
