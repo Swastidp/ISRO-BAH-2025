@@ -1,0 +1,124 @@
+# ============================
+# CloudNatics TCC Detection - .gitignore
+# ============================
+
+# === Python ===
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# === Virtual Environment ===
+venv/
+env/
+ENV/
+.venv/
+.env/
+.conda/
+
+# === IDE / Editor ===
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.project
+.pydevproject
+.settings/
+*.sublime-workspace
+*.sublime-project
+
+# === Jupyter Notebooks ===
+.ipynb_checkpoints/
+*.ipynb_checkpoints/
+
+# === Data & Output Directories ===
+# Input satellite data (user provides their own .h5 files)
+satellite_input/*
+!satellite_input/.gitkeep
+
+# Processed archive (generated during runtime)
+satellite_archive/*
+!satellite_archive/.gitkeep
+
+# Detection output (generated results)
+detection_output/*
+!detection_output/.gitkeep
+
+# Processing directory (temporary files)
+processing/*
+!processing/.gitkeep
+
+# Logs (runtime generated)
+logs/*
+!logs/.gitkeep
+
+# Test output directory
+test_output/*
+!test_output/.gitkeep
+
+# === Large Data Files ===
+# HDF5 satellite data files (too large for git)
+*.h5
+
+# === Machine Learning Models ===
+# Keep the trained model but exclude large temp files
+models/*
+!models/.gitkeep
+!models/tcc_detection_cnn_model.h5
+
+# TensorFlow/Keras checkpoints
+*.ckpt
+*.ckpt.*
+checkpoint
+*.pb
+*.pbtxt
+saved_model/
+
+# === OS Generated ===
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+desktop.ini
+
+# === Misc ===
+*.log
+*.tmp
+*.temp
+*.bak
+*.backup
+
+# === Coverage & Testing ===
+htmlcov/
+.tox/
+.nox/
+.coverage
+.coverage.*
+.cache
+nosetests.xml
+coverage.xml
+*.cover
+*.py,cover
+.hypothesis/
+.pytest_cache/
