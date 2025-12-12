@@ -10,6 +10,17 @@
 
 ---
 
+## ✨ Features
+
+- **AI/ML-based TCC Detection** - CNN model for accurate tropical cloud cluster identification
+- **Real-time Processing Pipeline** - Automated monitoring and processing of satellite files
+- **Interactive Web Viewer** - Modern Next.js frontend with slideshow and filtering
+- **Side-by-Side Visualization** - Raw satellite image alongside detection results
+- **Geographic Mapping** - Coastlines and coordinates overlaid on detections
+- **Multiple Output Formats** - PNG visualizations, JSON, and CSV data exports
+
+---
+
 ## 📁 Project Structure
 
 ```
@@ -32,7 +43,8 @@ Detection_Website/
 ├── pipeline/                   # Processing pipeline
 │   ├── __init__.py
 │   ├── monitor.py              # Satellite file monitor (input watcher)
-│   └── processor.py            # Detection batch processor
+│   ├── processor.py            # Detection batch processor
+│   └── generate_raw.py         # Raw satellite image generator
 │
 ├── tests/                      # Test files
 │   ├── __init__.py
@@ -48,6 +60,18 @@ Detection_Website/
 ├── logs/                       # Log files
 │
 ├── frontend/                   # Next.js web frontend
+│   ├── src/
+│   │   ├── app/                # Next.js app router
+│   │   │   ├── api/            # API routes
+│   │   │   │   ├── detections/ # Detection data API
+│   │   │   │   ├── files/      # File serving API
+│   │   │   │   ├── process/    # Processing trigger API
+│   │   │   │   └── status/     # Status monitoring API
+│   │   │   └── page.tsx        # Main page
+│   │   └── components/
+│   │       └── TCCViewer.tsx   # Main viewer component
+│   └── public/
+│       └── demo_detections/    # Demo data for Vercel deployment
 │
 ├── run.py                      # Main entry point
 ├── pyproject.toml              # Project configuration (uv)
@@ -68,7 +92,16 @@ pip install uv
 uv sync
 ```
 
-### 2. Basic Usage
+### 2. Start the Frontend (Development)
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+Visit http://localhost:3000
+
+### 3. Basic Backend Usage
 
 ```bash
 # Show help
@@ -85,7 +118,33 @@ uv run python run.py processor
 
 # Test detection on a single file
 uv run python run.py test path/to/satellite_file.h5
+
+# Generate raw images for existing detections
+uv run python -m pipeline.generate_raw
 ```
+
+---
+
+## 🖥️ Web Interface
+
+The web interface provides:
+
+### Main Viewer
+- **Side-by-Side Display** - Raw satellite thermal image (left) + TCC detection overlay (right)
+- **Slideshow Controls** - Play/pause, speed control, navigation buttons
+- **Timeline Progress** - Visual progress bar showing position in detection sequence
+
+### Features
+- **Date & Time Filtering** - Filter detections by date and time range
+- **TCC Count Display** - Shows number of TCCs detected in each image
+- **Fullscreen Zoom** - Click any image to view in fullscreen
+- **Multiple Views** - Raw Satellite, Detection Map, and Simple Detection views
+
+### Show Details Panel
+- **Raw Satellite** - Pure thermal infrared image
+- **Detection Map** - TCC overlays with coastlines
+- **Simple Detection** - TCC overlays without coastlines
+- **Download Options** - JSON, CSV, and all image formats
 
 ---
 
@@ -110,10 +169,40 @@ uv run python run.py processor
 ### Step 3: View Results
 - Results are saved in `detection_output/<DATE>/<FILENAME>/`
 - Each detection generates:
-  - `*_img.png` - Map visualization with coastlines
-  - `*_simple.png` - Simple satellite visualization
+  - `*_raw.png` - Raw satellite thermal image
+  - `*_img.png` - Map visualization with coastlines and TCC overlays
+  - `*_simple.png` - Simple visualization with TCC overlays (no coastlines)
   - `*_json.json` - Detection data in JSON format
   - `*.csv` - Detection data in CSV format
+
+---
+
+## 🌐 Deployment
+
+### Local Development
+- Full functionality with Python backend
+- Real-time processing of new satellite files
+- "Process All" button triggers detection pipeline
+
+### Vercel (Production)
+- Frontend-only deployment with demo data
+- 45 pre-processed detections from June 15, 2024
+- Demo data stored in `frontend/public/demo_detections/`
+- ML model excluded to stay under 250MB serverless limit
+
+### Vercel Configuration
+```json
+// vercel.json
+{
+  "buildCommand": "next build",
+  "outputDirectory": ".next",
+  "framework": "nextjs",
+  "regions": ["bom1"],
+  "env": {
+    "VERCEL": "1"
+  }
+}
+```
 
 ---
 
@@ -195,10 +284,21 @@ Expected satellite file format:
 ```
 Example: `3DIMG_15JUN2024_0030_L1C_ASIA_MER_V01R00_B3.h5`
 
+Output file naming:
+```
+<DATE>_<TIME>_raw.png      # Raw thermal image
+<DATE>_<TIME>_img.png      # Detection with coastlines
+<DATE>_<TIME>_simple.png   # Detection without coastlines
+<DATE>_<TIME>_json.json    # Detection data (JSON)
+<DATE>_<TIME>.csv          # Detection data (CSV)
+```
+Example: `15JUN_0030_raw.png`, `15JUN_0030_img.png`
+
 ---
 
 ## 🛠️ Dependencies
 
+### Python Backend
 - numpy, scipy, pandas - Scientific computing
 - opencv-python - Image processing
 - h5py - HDF5 file handling
@@ -206,8 +306,25 @@ Example: `3DIMG_15JUN2024_0030_L1C_ASIA_MER_V01R00_B3.h5`
 - matplotlib, Pillow - Visualization
 - tensorflow - CNN model (optional, falls back to threshold)
 
+### Frontend
+- Next.js 16 - React framework
+- Tailwind CSS - Styling
+- Lucide React - Icons
+- TypeScript - Type safety
+
+---
+
+## 🔍 Detection Algorithm
+
+1. **Brightness Temperature Thresholding** - Identify cold cloud tops (< 220K)
+2. **CNN Classification** - ML model validates TCC candidates
+3. **Connected Component Analysis** - Group pixels into clusters
+4. **Size Filtering** - Remove clusters smaller than 34,800 km²
+5. **Independence Check** - Merge nearby clusters within 1200km
+6. **Feature Extraction** - Calculate temperature, radius, cloud top height
+
 ---
 
 ## 📄 License
 
-ISRO BAH 2025 Competition Project
+ISRO BAH 2025 Competition Project - Team CloudNatics
