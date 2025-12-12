@@ -12,6 +12,9 @@ const DEMO_DETECTION_DIR = path.join(process.cwd(), 'public', 'demo_detections')
 const DETECTION_OUTPUT_DIR = path.join(process.cwd(), '..', 'detection_output');
 const TEST_OUTPUT_DIR = path.join(process.cwd(), '..', 'test_output');
 
+// For standalone mode, also check .next/standalone/public
+const STANDALONE_DEMO_DIR = path.join(process.cwd(), '.next', 'standalone', 'public', 'demo_detections');
+
 interface DetectionInfo {
   filename: string;
   date: string;
@@ -45,9 +48,22 @@ function parseFilename(filename: string): { date: string; time: string } | null 
 function getOutputDir(): string {
   // On Vercel, always use demo data from public folder
   if (IS_VERCEL) {
-    if (fs.existsSync(DEMO_DETECTION_DIR)) {
-      return DEMO_DETECTION_DIR;
+    // Try multiple possible paths for Vercel/standalone deployment
+    const possiblePaths = [
+      DEMO_DETECTION_DIR,
+      STANDALONE_DEMO_DIR,
+      path.join(process.cwd(), 'demo_detections'),
+    ];
+    
+    for (const p of possiblePaths) {
+      if (fs.existsSync(p)) {
+        console.log(`[Vercel] Found demo detections at: ${p}`);
+        return p;
+      }
     }
+    console.log(`[Vercel] No demo detections found. Tried: ${possiblePaths.join(', ')}`);
+    console.log(`[Vercel] Current working directory: ${process.cwd()}`);
+    return DEMO_DETECTION_DIR;
   }
   
   // In development, check for actual detection output first

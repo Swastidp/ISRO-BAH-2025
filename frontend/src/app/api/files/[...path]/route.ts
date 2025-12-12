@@ -8,8 +8,10 @@ const IS_VERCEL = process.env.VERCEL === '1';
 // Serve static files from detection output directories
 const OUTPUT_DIRS = IS_VERCEL 
   ? [
-      // On Vercel, serve from demo data in public folder
+      // On Vercel, serve from demo data in public folder - try multiple paths
       path.join(process.cwd(), 'public', 'demo_detections'),
+      path.join(process.cwd(), '.next', 'standalone', 'public', 'demo_detections'),
+      path.join(process.cwd(), 'demo_detections'),
     ]
   : [
       // In development, serve from actual detection output

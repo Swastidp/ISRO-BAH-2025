@@ -7,10 +7,10 @@ const nextConfig: NextConfig = {
   },
   // For Vercel deployment - outputs directory structure
   output: 'standalone',
-  // Exclude large files from serverless function bundles
+  // Exclude only models from serverless function bundles
+  // Keep demo_detections so API routes can access them
   outputFileTracingExcludes: {
     '*': [
-      './public/demo_detections/**/*',
       '../models/**/*',
     ],
   },
