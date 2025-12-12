@@ -18,6 +18,7 @@ from core.detect import detect_tcc
 from core.features import extract_features
 from visualization.display import displaywithcirclenomap
 from visualization.display_map import display_on_map
+from pipeline.generate_raw import generate_raw_for_detection
 
 
 def parse_datetime_from_filename(filename):
@@ -94,6 +95,13 @@ def run_detection(input_file_path, output_dir_path, use_ml=True, ml_threshold=0.
         simple_output_path = specific_output_dir / f"{formatted_name}_simple.png"
         print(f"🖼️ Generating simple visualization: {simple_output_path}")
         displaywithcirclenomap(results, save_path=str(simple_output_path))
+        
+        # Step 3b: Generate raw satellite image
+        raw_output_path = generate_raw_for_detection(str(input_path), str(specific_output_dir), formatted_name)
+        if raw_output_path:
+            print(f"🛰️ Generated raw image: {raw_output_path}")
+        else:
+            print(f"⚠️ Failed to generate raw image")
         
         # Step 4: Get scaling factors for coordinate conversion
         tir1_bt = results["tir1_bt"]
@@ -237,13 +245,14 @@ def run_detection(input_file_path, output_dir_path, use_ml=True, ml_threshold=0.
         files_to_check = [
             ('map_image', map_output_path),
             ('simple_image', simple_output_path), 
+            ('raw_image', raw_output_path if raw_output_path else specific_output_dir / f"{formatted_name}_raw.png"),
             ('json', json_output_path),
             ('csv', csv_output_path)
         ]
         
         for file_type, file_path in files_to_check:
-            if file_path.exists():
-                created_files[file_type] = file_path.name
+            if file_path and Path(file_path).exists():
+                created_files[file_type] = Path(file_path).name
                 print(f"✅ {file_type}: {file_path}")
             else:
                 print(f"❌ Missing {file_type}: {file_path}")

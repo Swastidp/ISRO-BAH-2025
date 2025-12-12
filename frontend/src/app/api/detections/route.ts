@@ -23,6 +23,7 @@ interface DetectionInfo {
   files: {
     mapImage?: string;
     simpleImage?: string;
+    rawImage?: string;
     json?: string;
     csv?: string;
   };
@@ -121,6 +122,8 @@ function scanDetections(): DetectionInfo[] {
           detection.files.mapImage = file;
         } else if (file.endsWith('_simple.png')) {
           detection.files.simpleImage = file;
+        } else if (file.endsWith('_raw.png')) {
+          detection.files.rawImage = file;
         } else if (file.endsWith('_json.json')) {
           detection.files.json = file;
           // Read JSON to get TCC count - JSON is stored as array directly

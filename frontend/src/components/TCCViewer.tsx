@@ -14,6 +14,7 @@ interface Detection {
   files: {
     mapImage?: string;
     simpleImage?: string;
+    rawImage?: string;
     json?: string;
     csv?: string;
   };
@@ -251,12 +252,36 @@ export default function TCCViewer() {
         {!loading && !error && currentDetection && (
           <div className="bg-white/10 backdrop-blur-sm rounded-2xl border border-white/20 overflow-hidden">
             <div className="relative">
-              <div className="relative bg-black/40 flex items-center justify-center min-h-[300px] md:min-h-[400px]">
-                {currentDetection.files.mapImage ? (
-                  <img src={getImageUrl(currentDetection, currentDetection.files.mapImage)} alt={`TCC Detection ${currentDetection.datetime}`} className="max-w-full max-h-[400px] object-contain cursor-pointer" onClick={() => setFullscreenImage(getImageUrl(currentDetection, currentDetection.files.mapImage!))} />
-                ) : <div className="text-white/50 text-center"><CloudRain className="w-16 h-16 mx-auto mb-2" /><p>No image available</p></div>}
-                <button onClick={goToPrevious} className="absolute left-4 top-1/2 -translate-y-1/2 p-3 bg-black/50 hover:bg-black/70 rounded-full text-white"><ChevronLeft className="w-8 h-8" /></button>
-                <button onClick={goToNext} className="absolute right-4 top-1/2 -translate-y-1/2 p-3 bg-black/50 hover:bg-black/70 rounded-full text-white"><ChevronRight className="w-8 h-8" /></button>
+              <div className="relative bg-black/40 flex items-center justify-center min-h-[400px] md:min-h-[500px]">
+                {/* Side by side: Raw Image (left) + Detection (right) */}
+                <div className="flex w-full h-full">
+                  {/* Raw Satellite Image */}
+                  <div className="flex-1 flex flex-col items-center justify-center border-r border-white/20 p-2">
+                    <span className="text-white/70 text-xs mb-2 font-medium">Raw Satellite Image</span>
+                    {currentDetection.files.rawImage ? (
+                      <img src={getImageUrl(currentDetection, currentDetection.files.rawImage)} alt={`Raw Satellite ${currentDetection.datetime}`} className="max-w-full max-h-[450px] object-contain cursor-pointer" onClick={() => setFullscreenImage(getImageUrl(currentDetection, currentDetection.files.rawImage!))} />
+                    ) : (
+                      <div className="text-white/40 text-center flex flex-col items-center justify-center h-full">
+                        <CloudRain className="w-12 h-12 mb-2 opacity-50" />
+                        <p className="text-sm">Raw image not available</p>
+                      </div>
+                    )}
+                  </div>
+                  {/* Detection Result Image */}
+                  <div className="flex-1 flex flex-col items-center justify-center p-2">
+                    <span className="text-white/70 text-xs mb-2 font-medium">TCC Detection Result</span>
+                    {currentDetection.files.mapImage ? (
+                      <img src={getImageUrl(currentDetection, currentDetection.files.mapImage)} alt={`TCC Detection ${currentDetection.datetime}`} className="max-w-full max-h-[450px] object-contain cursor-pointer" onClick={() => setFullscreenImage(getImageUrl(currentDetection, currentDetection.files.mapImage!))} />
+                    ) : (
+                      <div className="text-white/40 text-center flex flex-col items-center justify-center h-full">
+                        <CloudRain className="w-12 h-12 mb-2 opacity-50" />
+                        <p className="text-sm">Detection image not available</p>
+                      </div>
+                    )}
+                  </div>
+                </div>
+                <button onClick={goToPrevious} className="absolute left-4 top-1/2 -translate-y-1/2 p-3 bg-black/50 hover:bg-black/70 rounded-full text-white z-10"><ChevronLeft className="w-8 h-8" /></button>
+                <button onClick={goToNext} className="absolute right-4 top-1/2 -translate-y-1/2 p-3 bg-black/50 hover:bg-black/70 rounded-full text-white z-10"><ChevronRight className="w-8 h-8" /></button>
                 <div className="absolute top-4 left-4 right-4 flex items-start justify-between">
                   <div className="bg-black/60 backdrop-blur-sm rounded-xl p-4">
                     <div className="flex items-center gap-3 mb-2"><Calendar className="w-5 h-5 text-white" /><span className="text-white font-bold text-lg">{currentDetection.date}</span><span className="text-white/70"></span><Clock className="w-5 h-5 text-white" /><span className="text-white font-bold text-lg">{formatTime(currentDetection.time)}</span></div>
@@ -265,7 +290,6 @@ export default function TCCViewer() {
                   <div className="bg-black/60 backdrop-blur-sm rounded-xl px-4 py-3"><div className="flex items-center gap-2"><CloudRain className="w-5 h-5 text-purple-400" /><span className="text-white font-bold text-2xl">{currentDetection.tccCount}</span><span className="text-white/70">TCC{currentDetection.tccCount !== 1 ? 's' : ''}</span></div></div>
                 </div>
                 <div className="absolute bottom-4 left-1/2 -translate-x-1/2 bg-black/60 backdrop-blur-sm rounded-full px-4 py-2"><span className="text-white font-medium">{currentIndex + 1} / {allDetections.length}</span></div>
-                {currentDetection.files.mapImage && <button onClick={() => setFullscreenImage(getImageUrl(currentDetection, currentDetection.files.mapImage!))} className="absolute bottom-4 right-4 p-3 bg-black/50 hover:bg-black/70 rounded-full text-white"><ZoomIn className="w-5 h-5" /></button>}
               </div>
               <div className="bg-black/30 border-t border-white/10 p-4">
                 <div className="flex items-center justify-center gap-4 mb-4">
@@ -285,13 +309,15 @@ export default function TCCViewer() {
             <button onClick={() => setShowDetails(!showDetails)} className="w-full flex items-center justify-center gap-2 p-3 bg-black/20 hover:bg-black/30 text-white border-t border-white/10"><span>{showDetails ? 'Hide Details' : 'Show Details'}</span>{showDetails ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}</button>
             {showDetails && (
               <div className="p-4 border-t border-white/10 bg-black/20">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
-                  {currentDetection.files.mapImage && <div className="bg-gray-800/50 rounded-xl overflow-hidden"><div className="flex items-center justify-between p-3 bg-gray-700/50"><h3 className="text-white font-medium flex items-center gap-2"><MapPin className="w-4 h-4" />Map View</h3><button onClick={() => setFullscreenImage(getImageUrl(currentDetection, currentDetection.files.mapImage!))} className="p-1.5 hover:bg-white/20 rounded-lg text-white/70"><ZoomIn className="w-4 h-4" /></button></div><div className="bg-gray-900 flex items-center justify-center p-2"><img src={getImageUrl(currentDetection, currentDetection.files.mapImage)} alt="Map View" className="max-h-[250px] object-contain cursor-pointer" onClick={() => setFullscreenImage(getImageUrl(currentDetection, currentDetection.files.mapImage!))} /></div></div>}
-                  {currentDetection.files.simpleImage && <div className="bg-gray-800/50 rounded-xl overflow-hidden"><div className="flex items-center justify-between p-3 bg-gray-700/50"><h3 className="text-white font-medium flex items-center gap-2"><Thermometer className="w-4 h-4" />Thermal View</h3><button onClick={() => setFullscreenImage(getImageUrl(currentDetection, currentDetection.files.simpleImage!))} className="p-1.5 hover:bg-white/20 rounded-lg text-white/70"><ZoomIn className="w-4 h-4" /></button></div><div className="bg-gray-900 flex items-center justify-center p-2"><img src={getImageUrl(currentDetection, currentDetection.files.simpleImage)} alt="Thermal View" className="max-h-[250px] object-contain cursor-pointer" onClick={() => setFullscreenImage(getImageUrl(currentDetection, currentDetection.files.simpleImage!))} /></div></div>}
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+                  {currentDetection.files.rawImage && <div className="bg-gray-800/50 rounded-xl overflow-hidden"><div className="flex items-center justify-between p-3 bg-gray-700/50"><h3 className="text-white font-medium flex items-center gap-2"><CloudRain className="w-4 h-4" />Raw Satellite</h3><button onClick={() => setFullscreenImage(getImageUrl(currentDetection, currentDetection.files.rawImage!))} className="p-1.5 hover:bg-white/20 rounded-lg text-white/70"><ZoomIn className="w-4 h-4" /></button></div><div className="bg-gray-900 flex items-center justify-center p-2"><img src={getImageUrl(currentDetection, currentDetection.files.rawImage)} alt="Raw Satellite" className="max-h-[200px] object-contain cursor-pointer" onClick={() => setFullscreenImage(getImageUrl(currentDetection, currentDetection.files.rawImage!))} /></div></div>}
+                  {currentDetection.files.mapImage && <div className="bg-gray-800/50 rounded-xl overflow-hidden"><div className="flex items-center justify-between p-3 bg-gray-700/50"><h3 className="text-white font-medium flex items-center gap-2"><MapPin className="w-4 h-4" />Detection Map</h3><button onClick={() => setFullscreenImage(getImageUrl(currentDetection, currentDetection.files.mapImage!))} className="p-1.5 hover:bg-white/20 rounded-lg text-white/70"><ZoomIn className="w-4 h-4" /></button></div><div className="bg-gray-900 flex items-center justify-center p-2"><img src={getImageUrl(currentDetection, currentDetection.files.mapImage)} alt="Detection Map" className="max-h-[200px] object-contain cursor-pointer" onClick={() => setFullscreenImage(getImageUrl(currentDetection, currentDetection.files.mapImage!))} /></div></div>}
+                  {currentDetection.files.simpleImage && <div className="bg-gray-800/50 rounded-xl overflow-hidden"><div className="flex items-center justify-between p-3 bg-gray-700/50"><h3 className="text-white font-medium flex items-center gap-2"><Thermometer className="w-4 h-4" />Thermal View</h3><button onClick={() => setFullscreenImage(getImageUrl(currentDetection, currentDetection.files.simpleImage!))} className="p-1.5 hover:bg-white/20 rounded-lg text-white/70"><ZoomIn className="w-4 h-4" /></button></div><div className="bg-gray-900 flex items-center justify-center p-2"><img src={getImageUrl(currentDetection, currentDetection.files.simpleImage)} alt="Thermal View" className="max-h-[200px] object-contain cursor-pointer" onClick={() => setFullscreenImage(getImageUrl(currentDetection, currentDetection.files.simpleImage!))} /></div></div>}
                 </div>
                 <div className="flex flex-wrap gap-2">
                   {currentDetection.files.json && <a href={getImageUrl(currentDetection, currentDetection.files.json)} download className="px-4 py-2 bg-blue-500/30 hover:bg-blue-500/50 rounded-lg text-white text-sm">Download JSON</a>}
                   {currentDetection.files.csv && <a href={getImageUrl(currentDetection, currentDetection.files.csv)} download className="px-4 py-2 bg-green-500/30 hover:bg-green-500/50 rounded-lg text-white text-sm">Download CSV</a>}
+                  {currentDetection.files.rawImage && <a href={getImageUrl(currentDetection, currentDetection.files.rawImage)} download className="px-4 py-2 bg-cyan-500/30 hover:bg-cyan-500/50 rounded-lg text-white text-sm">Download Raw</a>}
                   {currentDetection.files.mapImage && <a href={getImageUrl(currentDetection, currentDetection.files.mapImage)} download className="px-4 py-2 bg-purple-500/30 hover:bg-purple-500/50 rounded-lg text-white text-sm">Download Map</a>}
                   {currentDetection.files.simpleImage && <a href={getImageUrl(currentDetection, currentDetection.files.simpleImage)} download className="px-4 py-2 bg-orange-500/30 hover:bg-orange-500/50 rounded-lg text-white text-sm">Download Thermal</a>}
                 </div>

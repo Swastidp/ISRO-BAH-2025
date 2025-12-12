@@ -23,8 +23,11 @@ export async function POST() {
     // First run satellite_monitor.py to organize files
     const monitorResult = await runPythonScript('satellite_monitor.py', ['--once']);
     
-    // Then run detection_processor.py to process files
+    // Then run detection_processor.py to process files (this now also generates raw images)
     const processorResult = await runPythonScript('detection_processor.py', ['--once']);
+    
+    // Generate raw images for any existing detections that don't have raw images
+    const rawResult = await runPythonModule('pipeline.generate_raw', []);
 
     return NextResponse.json({
       success: true,
@@ -32,6 +35,7 @@ export async function POST() {
       details: {
         monitor: monitorResult,
         processor: processorResult,
+        rawImages: rawResult,
       },
     });
   } catch (error) {
@@ -94,6 +98,20 @@ async function runPythonScript(scriptName: string, args: string[] = []): Promise
     if (err?.message?.includes('ENOENT')) {
       // uv not found; fall back to configured python
       return spawnPromise(PYTHON_CMD, [scriptPath, ...args], PROJECT_ROOT);
+    }
+    throw err;
+  }
+}
+
+async function runPythonModule(moduleName: string, args: string[] = []): Promise<string> {
+  // Run Python module using -m flag
+  const uvArgs = ['run', 'python', '-m', moduleName, ...args];
+  try {
+    return await spawnPromise('uv', uvArgs, PROJECT_ROOT);
+  } catch (err: any) {
+    if (err?.message?.includes('ENOENT')) {
+      // uv not found; fall back to configured python
+      return spawnPromise(PYTHON_CMD, ['-m', moduleName, ...args], PROJECT_ROOT);
     }
     throw err;
   }
