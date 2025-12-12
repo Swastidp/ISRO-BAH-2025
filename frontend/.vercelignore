@@ -1,0 +1,11 @@
+# Ignore Python backend and large files for Vercel deployment
+../models/
+../satellite_archive/
+../satellite_input/
+../detection_output/
+../processing/
+../logs/
+../__pycache__/
+../venv/
+../.venv/
+*.h5
